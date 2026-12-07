@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#7c1d26" />
+  <title>Boa Cama Boa Mesa 2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+</head>
+<body class="bg-stone-100 text-stone-900 min-h-screen pb-16">
+
+  <!-- Cabeçalho -->
+  <header class="bg-[#7c1d26] text-white shadow-md sticky top-0 z-20">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">Boa Cama Boa Mesa 2027</h1>
+        <p class="text-xs text-stone-200">Recolha de Dados · Edição Nacional</p>
+      </div>
+      <span id="offlineBadge" class="text-xs bg-white/15 px-2.5 py-1 rounded-full">Modo Autónomo</span>
+    </div>
+
+    <!-- Separadores -->
+    <div class="max-w-3xl mx-auto px-4 flex gap-2 pb-3">
+      <button id="tabCama" onclick="setTab('cama')" class="flex-1 py-2.5 rounded-lg font-semibold text-sm bg-white text-[#7c1d26] shadow transition">
+        Boa Cama
+      </button>
+      <button id="tabMesa" onclick="setTab('mesa')" class="flex-1 py-2.5 rounded-lg font-semibold text-sm bg-[#5e141b] text-stone-200 hover:bg-[#6b1820] transition">
+        Boa Mesa
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 pt-5 space-y-6">
+
+    <!-- Formulário -->
+    <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="formTitle" class="text-lg font-bold text-[#7c1d26]">Novo registo · Boa Cama</h2>
+        <button type="button" id="cancelEditBtn" onclick="resetForm()" class="hidden text-xs text-stone-500 underline">Cancelar edição</button>
+      </div>
+
+      <form id="entryForm" class="space-y-4">
+        <input type="hidden" id="editId" />
+
+        <!-- Distrito e Concelho -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Distrito *</label>
+            <select id="distrito" required onchange="updateConcelhos()" class="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm bg-white">
+              <option value="">Selecionar distrito</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Concelho *</label>
+            <select id="concelho" required disabled class="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm bg-stone-50 disabled:text-stone-400">
+              <option value="">Escolha primeiro o distrito</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Tipo e Localidade -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label id="tipoLabel" class="block text-xs font-semibold uppercase text-stone-600 mb-1">Tipo de alojamento *</label>
+            <select id="tipo" required class="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Localidade *</label>
+            <input type="text" id="localidade" required placeholder="Ex: Viseu" class="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm" />
+          </div>
+        </div>
+
+        <!-- Nome e Morada -->
+        <div>
+          <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Nome *</label>
+          <input type="text" id="nome" required placeholder="Nome oficial do estabelecimento" class="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Morada</label>
+          <input type="text" id="morada" placeholder="Rua, avenida, lugar..." class="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm" />
+        </div>
+
+        <!-- Telefone, Código Postal, NIF -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Telefone</label>
+            <input type="tel" id="telefone" placeholder="232 000 000" class="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Código postal</label>
+            <input type="text" id="codigoPostal" placeholder="0000-000" class="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">NIF</label>
+            <input type="text" id="nif" maxlength="9" placeholder="9 dígitos" class="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm" />
+          </div>
+        </div>
+
+        <!-- Campos Específicos Boa Cama -->
+        <div id="camposCama" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Número de quartos</label>
+            <input type="number" id="quartos" min="1" placeholder="Ex: 172" class="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">A partir de (€)</label>
+            <input type="number" id="precoQuarto" min="0" step="0.01" placeholder="Ex: 120" class="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm" />
+          </div>
+        </div>
+
+        <!-- Campos Específicos Boa Mesa -->
+        <div id="camposMesa" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Chefe de cozinha</label>
+            <input type="text" id="chefe" placeholder="Nome do chefe" class="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Preço médio (€)</label>
+            <input type="number" id="precoMedio" min="0" step="0.5" placeholder="Ex: 35" class="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Dia de encerramento</label>
+            <input type="text" id="encerramento" placeholder="Ex: Domingo e Segunda" class="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm" />
+          </div>
+        </div>
+
+        <!-- Serviços -->
+        <div>
+          <label class="block text-xs font-semibold uppercase text-stone-600 mb-2">Serviços</label>
+          <div id="servicosContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm"></div>
+        </div>
+
+        <!-- Notas -->
+        <div>
+          <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Notas</label>
+          <textarea id="notas" rows="3" placeholder="Observações editoriais, pratos em destaque, ambiente..." class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"></textarea>
+        </div>
+
+        <!-- Fotografias -->
+        <div class="bg-stone-50 border border-dashed border-stone-300 rounded-xl p-4">
+          <p class="text-sm font-medium text-stone-700 mb-2">Quer anexar fotografias?</p>
+          <label class="inline-flex items-center gap-2 bg-white border border-stone-300 hover:bg-stone-100 text-stone-800 text-sm font-medium px-4 py-2 rounded-lg cursor-pointer shadow-xs">
+            <span>Escolher da galeria / câmara</span>
+            <input type="file" id="fotosInput" accept="image/*" multiple class="hidden" onchange="handlePhotos(event)" />
+          </label>
+          <div id="photoPreview" class="flex flex-wrap gap-2 mt-3"></div>
+        </div>
+
+        <!-- Autor e Guardar -->
+        <div class="pt-2 flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
+          <div class="flex items-center gap-2 text-xs text-stone-600">
+            <span>Utilizador:</span>
+            <input type="text" id="autor" value="Fernando" class="border border-stone-300 rounded px-2 py-1 text-xs font-semibold text-stone-800 w-32" />
+          </div>
+          <button type="submit" id="submitBtn" class="bg-[#7c1d26] hover:bg-[#63161e] text-white font-semibold px-6 py-3 rounded-xl text-sm shadow transition">
+            Guardar em Boa Cama
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Exportar para Excel -->
+    <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5">
+      <h3 class="text-base font-bold text-stone-800 mb-3">Quer exportar para Excel?</h3>
+      <div class="flex flex-col sm:flex-row gap-3">
+        <select id="exportDistrito" class="flex-1 rounded-lg border border-stone-300 px-3 py-2.5 text-sm bg-white">
+          <option value="ALL">Todos os distritos</option>
+        </select>
+        <button onclick="exportExcel()" id="exportBtn" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-5 py-2.5 rounded-lg text-sm transition">
+          Exportar Boa Cama
+        </button>
+      </div>
+    </section>
+
+    <!-- Lista de Registos -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="listCounter" class="text-base font-bold text-stone-800">Boa Cama: 0 registos</h3>
+      </div>
+      <div id="recordsList" class="space-y-3"></div>
+    </section>
+
+    <!-- Convidar Colaborador -->
+    <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5">
+      <h3 class="text-base font-bold text-stone-800 mb-1">Convidar colaborador</h3>
+      <p class="text-xs text-stone-500 mb-3">Envia um convite por e-mail para partilhar o acesso à recolha.</p>
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input type="email" id="inviteEmail" placeholder="Email de quem quer convidar" class="flex-1 rounded-lg border border-stone-300 px-3 py-2.5 text-sm" />
+        <button onclick="sendInvite()" class="bg-stone-800 hover:bg-stone-900 text-white font-semibold px-5 py-2.5 rounded-lg text-sm transition">
+          Enviar convite
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const DISTRITOS = {
+      "Aveiro": ["Águeda", "Albergaria-a-Velha", "Anadia", "Arouca", "Aveiro", "Castelo de Paiva", "Espinho", "Estarreja", "Ílhavo", "Mealhada", "Murtosa", "Oliveira de Azeméis", "Oliveira do Bairro", "Ovar", "Santa Maria da Feira", "São João da Madeira", "Sever do Vouga", "Vagos", "Vale de Cambra"],
+      "Beja": ["Aljustrel", "Almodôvar", "Alvito", "Barrancos", "Beja", "Castro Verde", "Cuba", "Ferreira do Alentejo", "Mértola", "Moura", "Odemira", "Ourique", "Serpa", "Vidigueira"],
+      "Braga": ["Amares", "Barcelos", "Braga", "Cabeceiras de Basto", "Celorico de Basto", "Esposende", "Fafe", "Guimarães", "Póvoa de Lanhoso", "Terras de Bouro", "Vieira do Minho", "Vila Nova de Famalicão", "Vila Verde",
