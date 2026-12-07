@@ -1,0 +1,3 @@
+[build]
+  command = "mkdir -p dist && cp BCBM dist/index.html"
+  publish = "dist"
